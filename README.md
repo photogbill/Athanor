@@ -72,7 +72,13 @@ python -m athanor template chatml --model my-model.gguf
 Five minutes: [docs/QUICKSTART.md](docs/QUICKSTART.md). Using it from your
 own program: [docs/INTEGRATING.md](docs/INTEGRATING.md).
 
-## Next: the picture, branching, and the calibrated lens
+**J-Space** (2026-11-19) draws it: the trajectory grid (layers × tokens),
+the decision-depth trace under it, the lens column at the cursor, and four
+struggle flags — settled late, contested, flipped, held — read from the
+lens's MEASURED numbers only (`athanor jspace RECORDING`,
+`athanor.gui.JSpacePanel`).
+
+## Next: branching, and the calibrated lens
 
 The Waterfall is an RF waterfall pointed at a model: time down the screen,
 the candidates across, colour for probability, a reply you can scrub like

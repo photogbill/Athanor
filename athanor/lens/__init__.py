@@ -17,9 +17,10 @@ never llama.cpp.
 from .fileformat import FLAG_NO_RESIDUAL, FLAG_TOP_DISAGREES, LENS_META_SUFFIX, LENS_SUFFIX
 from .reading import LensData, read
 from .run import DEFAULT_K, parse_layers, run
+from . import jspace
 from .unembed import LensUnavailable, Unembedding, build as build_unembedding, fingerprint
 from .unembed import for_recording as unembedding_for, load as load_unembedding
 
-__all__ = ["run", "read", "LensData", "LensUnavailable", "Unembedding", "build_unembedding",
+__all__ = ["jspace", "run", "read", "LensData", "LensUnavailable", "Unembedding", "build_unembedding",
            "load_unembedding", "unembedding_for", "fingerprint", "parse_layers", "DEFAULT_K",
            "LENS_SUFFIX", "LENS_META_SUFFIX", "FLAG_NO_RESIDUAL", "FLAG_TOP_DISAGREES"]

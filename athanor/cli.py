@@ -767,6 +767,47 @@ def cmd_lens(args):
     return EXIT_OK
 
 
+def cmd_jspace(args):
+    """J-Space (ATK's JSPACE_PLAN Phase 1): the struggle flags over a
+    recording's lens track, and the report beside the recording."""
+    from .lens import jspace as J
+    from .waterfall import read
+    rec = read(args.path)
+    if rec.lens is None:
+        raise ValueError("this recording has no lens track — record with the residual stream "
+                         "(--tap residual) and run: athanor lens <recording>")
+    th = {"late_fraction": args.late, "contested_ratio": args.contested,
+          "flip_hold": args.flip_hold, "from_fraction": args.from_fraction}
+    reading = J.read_flags(rec.lens, {k: v for k, v in th.items() if v is not None})
+    r = J.report(rec, reading=reading)
+    if args.write:
+        r["report_path"] = str(J.write_report(rec, reading=reading))
+    _out(args, r, _human_jspace)
+    return EXIT_OK
+
+
+def _human_jspace(r):
+    print(f"{r.get('recording')}")
+    m = r.get("model") or {}
+    print(f"  model: {m.get('name') or m.get('path') or '?'} · lens {r.get('lens_label')} · "
+          f"layers read {', '.join(str(x) for x in (r.get('layers_read') or [])[:1])}"
+          f"–{(r.get('layers_read') or ['?'])[-1]} of {r.get('n_layer')}")
+    print(f"  {r.get('line')}")
+    if r.get("label") != "MEASURED":
+        print(f"  unread: {r.get('note')}")
+    for f in (r.get("flagged") or [])[:40]:
+        extra = ""
+        if f.get("runner_up") is not None:
+            extra += f" · runner-up {f['runner_up']!r} {f.get('runner_up_p')}"
+        if f.get("held") is not None:
+            extra += f" · held {f['held']!r} at layers {f.get('held_layers')}"
+        print(f"    step {f['step']:>5} {f.get('piece')!r:>14} · {', '.join(f['flags'])} · "
+              f"depth {f['depth']}{extra}")
+    if r.get("report_path"):
+        print(f"  report: {r['report_path']}")
+    print("  (the lens read these; it does not say what the model thought)")
+
+
 # ---------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     # NOTE: never set_defaults(record=...) on a subparser — the parent's
@@ -917,6 +958,22 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--step", type=int, help="show what every layer would say at this step")
     s.add_argument("--top", type=int, default=3, help="candidates per layer with --step")
     s.set_defaults(func=cmd_lens)
+
+    s = sub.add_parser("jspace", parents=[common],
+                       help="J-Space: the struggle flags (settled late, contested, flipped, "
+                            "held) over a recording's lens track, and its report")
+    s.add_argument("path", help="a recording with a lens track (.athrec-meta or stem)")
+    s.add_argument("--late", type=float, help="top share of layers that counts as late "
+                                              "(default 0.2)")
+    s.add_argument("--contested", type=float, help="runner-up p / top p at the top layer that "
+                                                   "counts as contested (default 0.5)")
+    s.add_argument("--flip-hold", type=int, help="layers a different top must hold for to "
+                                                 "count as flipped (default 3)")
+    s.add_argument("--from", dest="from_fraction", type=float,
+                   help="read layers from this share of depth up (default 0.5)")
+    s.add_argument("--no-write", dest="write", action="store_false",
+                   help="do not write <recording>.athrec-jspace.json")
+    s.set_defaults(func=cmd_jspace)
     return p
 
 

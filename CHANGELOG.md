@@ -3,6 +3,48 @@
 Until 1.0, anything in the public API, the command line or the result
 formats may change. Every change is listed here.
 
+## Unreleased — 2026-11-19 — J-Space: the struggle flags and the trajectory, drawn
+
+For ATK's J-Space (its `docs/JSPACE_PLAN.md` Phase 1, Bill's name for the
+trajectory a token takes up through the layers). Version unchanged (0.4.0)
+until Bill tags a release.
+
+- **The struggle flags** (`athanor.lens.jspace`, pure numpy): over a
+  recording's lens track, per token — **settled late** (decision depth in
+  the top fifth of the model's layers), **contested** (at the top layer the
+  runner-up is at least half as likely as the top — the Waterfall's own
+  hesitation line), **flipped** (past the midpoint, a different token held
+  the lens's top place for 3 layers in a row before the eventual one took
+  over), **held** (the eventual token was top from the midpoint up), and
+  **UNREAD** where the lens cannot read honestly (no residual, the top
+  layer disagrees with the model's own output, or the whole lens is
+  EXPERIMENTAL). Only layers from the midpoint up are read for flipped and
+  held until a calibrated lens exists. Thresholds are a `Thresholds`
+  dataclass — settings, to be tuned on recordings.
+- **The J-Space report**: `<stem>.athrec-jspace.json` beside the recording
+  (flag counts, every flagged token with its depth, runner-up and what it
+  held before a flip, the lens's label and check, the model, the
+  recording's SHA-256, the thresholds); `validate_report` checks its shape.
+  `tap_cost()` reads the latest `tap probe` from the notebook so a host can
+  show the residual Tap's measured cost.
+- **`athanor jspace RECORDING`** (`--late`, `--contested`, `--flip-hold`,
+  `--from`, `--no-write`): the flags and the report from the command line.
+- **The picture** (`athanor.gui.jspace`, the README's "next step"):
+  `TrajectoryView` — layers down, tokens across, each cell the lens's top
+  candidate coloured by probability on the Waterfall's ramp, outlined where
+  it is the token taken, a flag band above and the decision-depth trace
+  under it with the midpoint and "late" lines; `LensColumn` — the full lens
+  column at the cursor; `JSpaceReply` — the reply with flagged tokens
+  underlined in their flag's colour; `JSpaceStrip` — one row of counts and a
+  depth sparkline for hosts; `JSpacePanel` — all of it, with a recording
+  chooser, "◆ next struggle" and "Write report".
+- Words: everything says "the lens read", never "the model thought"; the
+  panel's header carries the honest limit.
+- Tests: `tests/test_jspace.py` (19) — the flags against hand-built lens
+  data with known answers, then end to end on a real tapped recording of
+  the tiny model with the lens run on it: the report, the command line, the
+  panel offscreen.
+
 ## 0.4.0 — 2026-10-02 — the lens (M1, M30)
 
 - **The lens** (`athanor.lens`, `api.run_lens`, `athanor lens RECORDING`):
