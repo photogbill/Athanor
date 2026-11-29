@@ -3,6 +3,25 @@
 Until 1.0, anything in the public API, the command line or the result
 formats may change. Every change is listed here.
 
+## Unreleased — 2026-11-29 — J-Space Phase 2: narrated versus measured (M26)
+
+- **`athanor.lens.narrated`** (pure Python, no numpy, no llama.cpp): the
+  cache fork M26 asks for, done through one host callable
+  `continue_fn(partial)` — the reply cut every *S* thinking tokens, the
+  thought closed there, a short greedy answer read back. An engine that keeps
+  the longest common token prefix (llama.cpp's does) only pays for the tokens
+  after the cut. `analyse` gives the divergence view's data (answer
+  similarity to the final answer per checkpoint — word overlap, labelled as
+  such), each segment's STATED conclusion read by a published pattern list
+  (`CONCLUDES`; silent segments are left out, not counted), the
+  **agreement** number, the shape (settled early and thought on · settled
+  late · changed its mind · never settled) and a **steady budget** (thinking
+  tokens after which the answer held for 3 checkpoints). `notebook_row`
+  holds model, quant, prompt and settings so a run can be repeated.
+  EXPERIMENTAL. Tests: `tests/test_narrated.py`. No result yet — the exit
+  (ten recordings on one model) needs Bill's GPU; the paragraph saying which
+  shape dominated waits for those runs.
+
 ## Unreleased — 2026-11-19 — J-Space: the struggle flags and the trajectory, drawn
 
 For ATK's J-Space (its `docs/JSPACE_PLAN.md` Phase 1, Bill's name for the
